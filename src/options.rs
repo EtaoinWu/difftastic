@@ -37,6 +37,7 @@ pub(crate) struct DisplayOptions {
     pub(crate) background_color: BackgroundColor,
     pub(crate) use_color: bool,
     pub(crate) display_mode: DisplayMode,
+    pub(crate) display_full_width: bool,
     pub(crate) print_unchanged: bool,
     pub(crate) tab_width: usize,
     pub(crate) terminal_width: usize,
@@ -53,6 +54,7 @@ impl Default for DisplayOptions {
             background_color: BackgroundColor::Dark,
             use_color: false,
             display_mode: DisplayMode::SideBySide,
+            display_full_width: false,
             print_unchanged: true,
             tab_width: 8,
             terminal_width: DEFAULT_TERMINAL_WIDTH,
@@ -220,6 +222,13 @@ side-by-side-show-both: The same as side-by-side, but always uses two columns.
 inline: A single column display, closer to traditional diff display.
 
 json: Output the results as a machine-readable JSON array with an element per file.")
+        )
+        .arg(
+            Arg::new("display-full")
+                .long("display-full")
+                .action(ArgAction::SetTrue)
+                .env("DFT_DISPLAY_FULL")
+                .help("Show all lines in changed text files, including unchanged sections between changes.")
         )
         .arg(
             Arg::new("color").long("color")
@@ -849,6 +858,7 @@ pub(crate) fn parse_args() -> Mode {
         .expect("Always present as we've given clap a default");
 
     let print_unchanged = !matches.get_flag("skip-unchanged");
+    let display_full_width = matches.get_flag("display-full");
 
     let set_exit_code = matches.get_flag("exit-code");
 
@@ -949,6 +959,7 @@ pub(crate) fn parse_args() -> Mode {
             let display_options = DisplayOptions {
                 background_color,
                 use_color,
+                display_full_width,
                 print_unchanged,
                 tab_width,
                 display_mode,
@@ -1002,6 +1013,7 @@ pub(crate) fn parse_args() -> Mode {
     let display_options = DisplayOptions {
         background_color,
         use_color,
+        display_full_width,
         print_unchanged,
         tab_width,
         display_mode,

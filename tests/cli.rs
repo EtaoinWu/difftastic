@@ -50,6 +50,30 @@ fn inline() {
 }
 
 #[test]
+fn display_full_shows_unchanged_sections() {
+    let mut default_cmd = get_base_command();
+    default_cmd
+        .arg("--display=side-by-side-show-both")
+        .arg("--color=never")
+        .arg("--width=80")
+        .arg("sample_files/cli_tests/display_full_1.txt")
+        .arg("sample_files/cli_tests/display_full_2.txt");
+    default_cmd
+        .assert()
+        .stdout(predicate::str::contains("keep 5").not());
+
+    let mut full_cmd = get_base_command();
+    full_cmd
+        .arg("--display=side-by-side-show-both")
+        .arg("--display-full")
+        .arg("--color=never")
+        .arg("--width=80")
+        .arg("sample_files/cli_tests/display_full_1.txt")
+        .arg("sample_files/cli_tests/display_full_2.txt");
+    full_cmd.assert().stdout(predicate::str::contains("keep 5"));
+}
+
+#[test]
 fn binary_changed() {
     let mut cmd = get_base_command();
 

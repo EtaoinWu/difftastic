@@ -70,6 +70,26 @@ impl Hunk {
     }
 }
 
+pub(crate) fn full_file_hunk(
+    lhs_max_line: Option<LineNumber>,
+    rhs_max_line: Option<LineNumber>,
+    novel_lhs: DftHashSet<LineNumber>,
+    novel_rhs: DftHashSet<LineNumber>,
+) -> Hunk {
+    let lhs_lines: Vec<_> = lhs_max_line
+        .map(|max_line| (0..=max_line.0).map(LineNumber::from).collect())
+        .unwrap_or_default();
+    let rhs_lines: Vec<_> = rhs_max_line
+        .map(|max_line| (0..=max_line.0).map(LineNumber::from).collect())
+        .unwrap_or_default();
+
+    Hunk {
+        novel_lhs,
+        novel_rhs,
+        lines: zip_pad_shorter(&lhs_lines, &rhs_lines),
+    }
+}
+
 fn fill_between(
     prev_lhs: Option<LineNumber>,
     next_lhs: Option<LineNumber>,

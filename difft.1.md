@@ -63,6 +63,10 @@ OPTIONS
 
     _json_: Output the results as a machine-readable JSON array with an element per file.
 
+**\-\-display-full**
+
+: Show all lines in changed text files, including unchanged sections between changes.
+
 **\-\-exit-code**
 
 : Set the exit code to 1 if there are syntactic changes in any files. For files where

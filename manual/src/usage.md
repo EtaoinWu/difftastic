@@ -31,6 +31,10 @@ with the same name.
 The `--skip-unchanged` option is useful when diffing directories that
 contain many unchanged files.
 
+By default, difftastic only shows changed sections with surrounding
+context. Use `--display-full` if you want changed files shown in full,
+including unchanged sections between edits.
+
 ### Reading stdin
 
 You can read a file from stdin by specifying `-` as the file path.

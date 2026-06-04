@@ -68,7 +68,8 @@ use crate::diff::changes::ChangeMap;
 use crate::diff::dijkstra::ExceededGraphLimit;
 use crate::diff::{dijkstra, unchanged};
 use crate::display::context::opposite_positions;
-use crate::display::hunks::{matched_pos_to_hunks, merge_adjacent};
+use crate::display::hunks::{full_file_hunk, matched_pos_to_hunks, merge_adjacent};
+use crate::display::side_by_side::lines_with_novel;
 use crate::display::style::print_error;
 use crate::exit_codes::{EXIT_BAD_ARGUMENTS, EXIT_FOUND_CHANGES, EXIT_SUCCESS};
 use crate::files::{
@@ -799,15 +800,33 @@ fn diff_file_content(
     let opposite_to_lhs = opposite_positions(&lhs_positions);
     let opposite_to_rhs = opposite_positions(&rhs_positions);
 
-    let hunks = matched_pos_to_hunks(&lhs_positions, &rhs_positions);
-    let hunks = merge_adjacent(
-        &hunks,
-        &opposite_to_lhs,
-        &opposite_to_rhs,
-        lhs_src.max_line(),
-        rhs_src.max_line(),
-        display_options.num_context_lines as usize,
-    );
+    let hunks = if display_options.display_full_width {
+        let (novel_lhs, novel_rhs) = lines_with_novel(&lhs_positions, &rhs_positions);
+        vec![full_file_hunk(
+            if lhs_src.is_empty() {
+                None
+            } else {
+                Some(lhs_src.max_line())
+            },
+            if rhs_src.is_empty() {
+                None
+            } else {
+                Some(rhs_src.max_line())
+            },
+            novel_lhs,
+            novel_rhs,
+        )]
+    } else {
+        let hunks = matched_pos_to_hunks(&lhs_positions, &rhs_positions);
+        merge_adjacent(
+            &hunks,
+            &opposite_to_lhs,
+            &opposite_to_rhs,
+            lhs_src.max_line(),
+            rhs_src.max_line(),
+            display_options.num_context_lines as usize,
+        )
+    };
     let has_syntactic_changes = !hunks.is_empty();
 
     let has_byte_changes = if lhs_src == rhs_src {
